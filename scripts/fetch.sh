@@ -7,6 +7,8 @@ curl -fsSL "https://raw.githubusercontent.com/chromiumembedded/cef/$CEF_COMMIT/t
 python3 automate-git.py --download-dir="$W" --depot-tools-dir="$W/depot_tools" \
   --branch="$CEF_BRANCH" --checkout="$CEF_COMMIT" --x64-build --no-debug-build \
   --no-build --no-distrib --no-chromium-history
+# depot_tools needs its python/tool bootstrap before gn can run (DEPOT_TOOLS_UPDATE=0 skips it)
+"$W/depot_tools/ensure_bootstrap"
 cd "$W/chromium/src/cef"
 python3 tools/gclient_hook.py
 cat "$W/chromium/src/$OUT/args.gn"
