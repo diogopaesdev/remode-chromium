@@ -6,6 +6,6 @@ export OUT=out/Release_GN_x64
 export GN_OUT_CONFIGS=Release_GN_x64
 # The only real change from the official CEF build: H.264/AAC (proprietary codecs).
 # Non-official (no ThinLTO) so it links within a free runner's 14 GB.
-export GN_DEFINES="proprietary_codecs=true ffmpeg_branding=Chrome is_official_build=false symbol_level=0 blink_symbol_level=0 v8_symbol_level=0 chrome_pgo_phase=0 use_siso=false"
+export GN_DEFINES="proprietary_codecs=true ffmpeg_branding=Chrome is_official_build=false symbol_level=0 blink_symbol_level=0 v8_symbol_level=0 chrome_pgo_phase=0 use_siso=false use_clang_modules=false use_unified_system_module=false"
 export PATH="$W/depot_tools:$PATH"
 export DEPOT_TOOLS_UPDATE=0
