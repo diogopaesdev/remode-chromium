@@ -25,7 +25,7 @@ jobs:
           sudo rm -rf /Applications/Xcode_16.[0-3]* "$HOME/Library/Android" "${ANDROID_HOME:-/nonexistent}" || true
           sudo xcode-select -s /Applications/Xcode_16.4.app
           sudo mdutil -a -i off || true
-          brew list zstd >/dev/null 2>&1 || brew install zstd
+          brew install zstd coreutils || true; which gtimeout zstd
           df -h /
       - name: Get the work so far
         if: inputs.n > 1
