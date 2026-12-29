@@ -1,0 +1,67 @@
+name: part
+on:
+  workflow_call:
+    inputs:
+      n:
+        required: true
+        type: number
+    outputs:
+      status:
+        value: ${{ jobs.part.outputs.status }}
+defaults:
+  run:
+    shell: bash
+jobs:
+  part:
+    runs-on: macos-15-intel
+    timeout-minutes: 360
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: date +%s > epoch_job_start.txt
+      - name: Free disk and pick Xcode 16.4
+        run: |
+          sudo rm -rf /Applications/Xcode_16.[0-3]* "$HOME/Library/Android" "${ANDROID_HOME:-/nonexistent}" || true
+          sudo xcode-select -s /Applications/Xcode_16.4.app
+          sudo mdutil -a -i off || true
+          brew list zstd >/dev/null 2>&1 || brew install zstd
+          df -h /
+      - name: Get the work so far
+        if: inputs.n > 1
+        uses: actions/download-artifact@v8
+        with:
+          name: state
+          path: state
+      - name: Unpack
+        if: inputs.n > 1
+        run: scripts/unpack.sh
+      - name: Download Chromium and CEF
+        if: inputs.n == 1
+        run: scripts/fetch.sh
+      - name: Compile
+        id: build
+        run: scripts/build.sh
+      - name: Pack the work so far
+        if: steps.build.outputs.status == 'running'
+        run: scripts/pack.sh
+      - name: Save the work so far
+        if: steps.build.outputs.status == 'running'
+        uses: actions/upload-artifact@v7
+        with:
+          name: state
+          path: state/
+          overwrite: true
+          compression-level: 0
+          retention-days: 3
+      - name: Package the framework
+        if: steps.build.outputs.status == 'finished'
+        run: scripts/package.sh
+      - name: Upload the framework
+        if: steps.build.outputs.status == 'finished'
+        uses: actions/upload-artifact@v7
+        with:
+          name: cef-framework-h264-x64
+          path: result/
+          compression-level: 0
+          retention-days: 7

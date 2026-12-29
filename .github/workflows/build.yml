@@ -1,0 +1,41 @@
+name: build-cef
+on: workflow_dispatch
+jobs:
+  p1:
+    uses: ./.github/workflows/part.yml
+    with: { n: 1 }
+  p2:
+    needs: p1
+    if: needs.p1.outputs.status == 'running'
+    uses: ./.github/workflows/part.yml
+    with: { n: 2 }
+  p3:
+    needs: p2
+    if: needs.p2.outputs.status == 'running'
+    uses: ./.github/workflows/part.yml
+    with: { n: 3 }
+  p4:
+    needs: p3
+    if: needs.p3.outputs.status == 'running'
+    uses: ./.github/workflows/part.yml
+    with: { n: 4 }
+  p5:
+    needs: p4
+    if: needs.p4.outputs.status == 'running'
+    uses: ./.github/workflows/part.yml
+    with: { n: 5 }
+  p6:
+    needs: p5
+    if: needs.p5.outputs.status == 'running'
+    uses: ./.github/workflows/part.yml
+    with: { n: 6 }
+  p7:
+    needs: p6
+    if: needs.p6.outputs.status == 'running'
+    uses: ./.github/workflows/part.yml
+    with: { n: 7 }
+  p8:
+    needs: p7
+    if: needs.p7.outputs.status == 'running'
+    uses: ./.github/workflows/part.yml
+    with: { n: 8 }
