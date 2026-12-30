@@ -26,10 +26,11 @@ jobs:
       - name: Use the newest scripts (fixes pushed while the chain runs)
         run: git fetch -q origin main && git checkout -q FETCH_HEAD
       - run: date +%s > epoch_job_start.txt
-      - name: Free disk and pick Xcode 16.4
+      - name: Free disk and pick Xcode 26.3 (SDK 26, which Chromium 156 is written against)
         run: |
-          sudo rm -rf /Applications/Xcode_16.[0-3]* "$HOME/Library/Android" "${ANDROID_HOME:-/nonexistent}" || true
-          sudo xcode-select -s /Applications/Xcode_16.4.app
+          sudo rm -rf /Applications/Xcode_16* /Applications/Xcode_26.2* "$HOME/Library/Android" "${ANDROID_HOME:-/nonexistent}" || true
+          sudo xcode-select -s /Applications/Xcode_26.3.app
+          xcodebuild -version; xcrun --show-sdk-version
           sudo mdutil -a -i off || true
           brew install zstd coreutils || true; which gtimeout zstd
           df -h /
@@ -53,7 +54,7 @@ jobs:
       - name: Download Chromium and CEF
         if: inputs.n == 1 && inputs.resume == ''
         run: scripts/fetch.sh
-      - name: Source fixes for the 15.5 SDK
+      - name: Source fixes (none needed with SDK 26)
         run: scripts/patches.sh
       - name: Compile
         id: build

@@ -1,7 +1,0 @@
-name: probe
-on: workflow_dispatch
-jobs:
-  probe:
-    runs-on: macos-15-intel
-    steps:
-      - run: ls -d /Applications/Xcode* ; ls /Applications/Xcode*.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/ ; sw_vers
