@@ -1,9 +1,18 @@
 name: build-cef
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      resume:
+        description: 'run id whose saved state to continue from (empty = start fresh)'
+        required: false
+        default: ''
+permissions:
+  contents: read
+  actions: read
 jobs:
   p1:
     uses: ./.github/workflows/part.yml
-    with: { n: 1 }
+    with: { n: 1, resume: '${{ inputs.resume }}' }
   p2:
     needs: p1
     if: needs.p1.outputs.status == 'running'

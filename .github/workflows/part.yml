@@ -5,6 +5,10 @@ on:
       n:
         required: true
         type: number
+      resume:
+        required: false
+        type: string
+        default: ''
     outputs:
       status:
         value: ${{ jobs.part.outputs.status }}
@@ -19,6 +23,8 @@ jobs:
       status: ${{ steps.build.outputs.status }}
     steps:
       - uses: actions/checkout@v7
+      - name: Use the newest scripts (fixes pushed while the chain runs)
+        run: git fetch -q origin main && git checkout -q FETCH_HEAD
       - run: date +%s > epoch_job_start.txt
       - name: Free disk and pick Xcode 16.4
         run: |
@@ -33,20 +39,30 @@ jobs:
         with:
           name: state
           path: state
+      - name: Get the work of an earlier run
+        if: inputs.n == 1 && inputs.resume != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: state
+          path: state
+          run-id: ${{ inputs.resume }}
+          github-token: ${{ github.token }}
       - name: Unpack
-        if: inputs.n > 1
+        if: inputs.n > 1 || inputs.resume != ''
         run: scripts/unpack.sh
       - name: Download Chromium and CEF
-        if: inputs.n == 1
+        if: inputs.n == 1 && inputs.resume == ''
         run: scripts/fetch.sh
+      - name: Source fixes for the 15.5 SDK
+        run: scripts/patches.sh
       - name: Compile
         id: build
         run: scripts/build.sh
       - name: Pack the work so far
-        if: steps.build.outputs.status == 'running'
+        if: steps.build.outputs.status == 'running' || steps.build.outputs.status == 'failed'
         run: scripts/pack.sh
       - name: Save the work so far
-        if: steps.build.outputs.status == 'running'
+        if: steps.build.outputs.status == 'running' || steps.build.outputs.status == 'failed'
         uses: actions/upload-artifact@v7
         with:
           name: state
@@ -65,3 +81,6 @@ jobs:
           path: result/
           compression-level: 0
           retention-days: 7
+      - name: Stop on compile errors (work is saved; rerun with resume = this run id)
+        if: steps.build.outputs.status == 'failed'
+        run: exit 1
